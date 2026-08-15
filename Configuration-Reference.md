@@ -12,6 +12,7 @@ not: reference them as `${VAR}` and put the values in `.env`. Highlights:
 | `cameras[].daylight_window` | Per-camera day/night schedule; each key falls back to `capture.daylight_window` — see [Per-camera schedules](PTZ-and-Night-Capture#per-camera-schedules) |
 | `cameras[].interval_seconds` | Per-camera capture cadence; falls back to `capture.interval_seconds` |
 | `cameras[].events_enabled` | `false` makes a camera ignore events entirely — no burst capture, no event clips (default `true`) — see [Cameras that sit out events](PTZ-and-Night-Capture#cameras-that-sit-out-events) |
+| `cameras[].include_events_in_daily` | Per-camera override of `daily_video.include_events`; omit the key to follow the global setting |
 | `capture.timezone` | IANA timezone for capture timing/day boundaries; blank auto-detects from location, else falls back to the host clock |
 | `capture.interval_seconds` | Base capture cadence (default 60, minimum 10) |
 | `capture.start_time`/`end_time` | Optional fixed daily capture window |
@@ -19,13 +20,18 @@ not: reference them as `${VAR}` and put the values in `.env`. Highlights:
 | `storage.keep_snapshots_days` | Retention for raw frames after their video builds |
 | `daily_video.deflicker_size` | Deflicker window; `0` disables |
 | `daily_video.retention_days` | Delete a daily video this many days after its date; `0` = forever |
+| `daily_video.include_events` | Weave storm/snow **burst** frames into the daily video (default `false`) — see [Event frames in the daily video](Weather-and-Storm-Detection#event-frames-in-the-daily-video) |
 | `yearly.min_days_before_render` | Wait until this many days are archived before rendering the yearly video (default 30); `0` renders as soon as any frames exist, `yearly --force` overrides once |
 | `yearly.video_frames_per_day` / `video_window` | Pacing of the yearly video |
 | `yearly.retention_years` | Delete a yearly video once it's this many years old; `0` = forever. Cheap to set low — see [Storage estimates](Storage-and-Performance#storage-estimates) |
 | `events.weather_enabled` | Storm/snow/rain tagging + burst capture (needs `events.zip` or `latitude`/`longitude`) |
 | `events.lunar_enabled` | Moon-event tagging — no location required |
 | `events.season_enabled` | Spring/summer/fall/winter tagging on frames + video metadata — no location required |
+| `events.storm_cape_min` / `storm_precip_mm` / `storm_gust_kmh` | Live storm-detection thresholds — see [Weather & Storm Detection](Weather-and-Storm-Detection). Config page: **Storm detection tuning** slider |
+| `events.snow_cm_min` | Live snow-detection threshold, cm in the reporting interval (default `0.0`) — **not** the same unit as `forecast_snow_cm_min` below. Config page: **Snow detection tuning** slider — see [Weather & Storm Detection](Weather-and-Storm-Detection#how-snow-is-detected) |
 | `events_video.tags` | Which tags get their own `<date>_<tag>.mp4` clip (default `storm`, `snow`; any tag works, including moon events) |
+| `events_video.min_seconds` | Floor a clip gets padded up to (default `5`); every tagged span gets a clip, but one shorter than this is padded with extra frames from around the event rather than skipped. Converted to a frame count via `events_video.fps`. Pre-0.4 configs' `min_frames` is still honored if `min_seconds` is absent — see [Weather & Storm Detection](Weather-and-Storm-Detection) |
+| `events_video.gap_minutes` / `gap_minutes_by_tag` | Minutes of quiet that still count as one event (default `20`); optional per-tag override. Shared with the daily video's event-frame exclusion filter, so both agree on where one event ends and the next begins |
 | `events_video.deflicker_size` / `deflicker_by_tag` | Deflicker for event clips — off by default (protects lightning in storm clips), overridable per tag (e.g. enable for `snow`) |
 | `events_video.retention_days` | Delete an event clip this many days after its date; `0` = forever |
 | `webapp.accent_color` | UI accent color: `amber` (default), `green`, `blue`, `red`, `purple`, `yellow` |
