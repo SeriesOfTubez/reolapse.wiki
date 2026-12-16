@@ -145,9 +145,9 @@ and carries a build-provenance attestation and an SBOM attestation, so you can
 check that it came from this repository's `publish-image.yml` workflow and
 wasn't swapped afterwards. Images from earlier releases aren't signed.
 
-Verify the signature with cosign v3 or later (replace `0.8.0` with the version you run).
-Older cosign releases can't read the newer signature format and report the image as
-unsigned even when it is signed:
+Verify the signature with cosign v2.6 or later (replace `0.8.0` with the version you run).
+v2.6.6 verifies these images. An older release (v2.4.3 was reported) says the image
+is unsigned even though it is signed:
 
 ```
 cosign verify ghcr.io/seriesoftubez/reolapse:0.8.0 \
